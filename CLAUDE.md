@@ -32,6 +32,9 @@ Standalone portfolio project of Mitadru Deb (github: mitadrudeb). Not part of a 
 - Notebook markdown: B2 English, first person, a project log (what I built, why, what I saw).
   Never teaching/course tone and never AI-sounding self-praise lines (e.g. "this is easy to explain").
   Put the owner's real run outputs into the notebook as "Output from my run" when he shares them.
+- Notebook structure: descriptive section headings (no "Step N"), documentation style: purpose,
+  approach/design decisions, "Output from my run", **Observations**, Summary with Implemented /
+  Results / Next. Slightly formal, B2, first person, not casual.
 - Explanations to the owner in chat: simple B1-level English, line by line.
 - When giving code changes: name the exact file and section, give the complete block.
 
@@ -48,4 +51,5 @@ Standalone portfolio project of Mitadru Deb (github: mitadrudeb). Not part of a 
 - Stage 2 written: data/airline_data.json (8 flights, free seats, 5 bookings), notebook 02 with
   4 tools, TOOLS schemas, run_tool(), chat_with_tools() loop (MAX_TOOL_ROUNDS=5). History keeps only
   user/assistant text; tool messages live inside one turn. Streaming with tools left for Stage 6.
-  Waiting for owner's run outputs.
+  Owner ran it: all scenarios passed (confirmation before seat change, parallel calls, no leaks).
+  Both notebooks' markdown rewritten to documentation style with real outputs.
