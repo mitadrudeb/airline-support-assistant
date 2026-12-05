@@ -29,7 +29,10 @@ Standalone portfolio project of Mitadru Deb (github: mitadrudeb). Not part of a 
 - Notebooks first, then move working code into `src/` modules.
 - Comments, docstrings, notebook markdown and README read as written by a beginner learner,
   semi-professional, first person. Not course material.
-- Explanations to the owner: simple B1-level English, line by line.
+- Notebook markdown: B2 English, first person, a project log (what I built, why, what I saw).
+  Never teaching/course tone and never AI-sounding self-praise lines (e.g. "this is easy to explain").
+  Put the owner's real run outputs into the notebook as "Output from my run" when he shares them.
+- Explanations to the owner in chat: simple B1-level English, line by line.
 - When giving code changes: name the exact file and section, give the complete block.
 
 ## Environment
@@ -40,4 +43,5 @@ Standalone portfolio project of Mitadru Deb (github: mitadrudeb). Not part of a 
 ## Progress
 - Stage 0 done: structure, pyproject, .gitignore, .env.example, README draft, setup check script.
 - Stage 1 written: notebooks/01_chat_and_history.ipynb (system prompt with DemoAir policies, chat(),
-  chat_stream(), trim_history()). Waiting for owner to run it with his key.
+  chat_stream(), trim_history()). Owner ran it with his key: model gpt-6-luna works, history and
+  the "never invent" test behaved correctly. Markdown rewritten to B2 project-log style.
