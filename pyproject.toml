@@ -1,0 +1,28 @@
+[project]
+name = "airline-support-assistant"
+version = "0.1.0"
+description = "A multimodal airline customer support assistant (text, image, voice) with tool calling on mock airline data. Works with OpenAI and open-source models."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Mitadru Deb" }]
+
+# Main packages I need for the frontier (OpenAI) version and the UI.
+# I kept the version rules loose (>=) so it installs on new machines too.
+# The heavy open-source packages (torch, transformers) will be added later
+# in Stage 4, because they are big and not everyone needs them.
+dependencies = [
+    "openai>=1.50",        # official client, also works for Ollama, Gemini, Grok, Claude
+    "python-dotenv>=1.0",  # loads my API key from the .env file
+    "gradio>=5.0",         # the web interface
+    "ipykernel>=6.29",     # lets the notebooks run inside this environment
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",         # for the tests in the tests/ folder
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

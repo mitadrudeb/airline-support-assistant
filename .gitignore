@@ -1,0 +1,29 @@
+# My secret keys - this file must never go to GitHub
+.env
+
+# Python and virtual environment stuff
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Test and tool caches
+.pytest_cache/
+.ruff_cache/
+
+# Gradio creates this folder for uploaded files and recordings
+.gradio/
+flagged/
+
+# Downloaded models (Hugging Face cache, if I point it inside the project)
+models/
+hf_cache/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
