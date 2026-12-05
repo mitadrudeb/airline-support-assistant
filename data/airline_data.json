@@ -1,0 +1,60 @@
+{
+  "_note": "Mock data for DemoAir, a fictional airline. Nothing here is real. Times are local, for 'today'.",
+  "airline": "DemoAir",
+  "currency": "INR",
+  "seat_layout": {
+    "economy": "Rows 10-30, seats A-F. Window seats are A and F, aisle seats are C and D.",
+    "business": "Rows 1-4, seats A, C, D, F. Window seats are A and F."
+  },
+  "flights": [
+    {"flight_number": "DA101", "from": "Kolkata (CCU)", "to": "Delhi (DEL)", "type": "domestic",
+     "scheduled_departure": "07:30", "scheduled_arrival": "09:50", "status": "On time",
+     "estimated_departure": "07:30", "terminal": "T2", "gate": "12"},
+    {"flight_number": "DA102", "from": "Delhi (DEL)", "to": "Kolkata (CCU)", "type": "domestic",
+     "scheduled_departure": "11:15", "scheduled_arrival": "13:25", "status": "Delayed",
+     "estimated_departure": "12:00", "terminal": "T3", "gate": "34",
+     "remark": "Late arrival of the incoming aircraft"},
+    {"flight_number": "DA203", "from": "Bagdogra (IXB)", "to": "Kolkata (CCU)", "type": "domestic",
+     "scheduled_departure": "09:40", "scheduled_arrival": "10:45", "status": "Boarding",
+     "estimated_departure": "09:40", "terminal": "T1", "gate": "3"},
+    {"flight_number": "DA305", "from": "Mumbai (BOM)", "to": "Bengaluru (BLR)", "type": "domestic",
+     "scheduled_departure": "14:20", "scheduled_arrival": "16:05", "status": "On time",
+     "estimated_departure": "14:20", "terminal": "T2", "gate": "41"},
+    {"flight_number": "DA410", "from": "Delhi (DEL)", "to": "Dubai (DXB)", "type": "international",
+     "scheduled_departure": "21:05", "scheduled_arrival": "23:20", "status": "On time",
+     "estimated_departure": "21:05", "terminal": "T3", "gate": "15"},
+    {"flight_number": "DA411", "from": "Dubai (DXB)", "to": "Delhi (DEL)", "type": "international",
+     "scheduled_departure": "02:10", "scheduled_arrival": "07:30", "status": "Cancelled",
+     "estimated_departure": null, "terminal": "T1", "gate": null,
+     "remark": "Cancelled due to a technical issue. Passengers are moved to tomorrow's flight."},
+    {"flight_number": "DA512", "from": "Kolkata (CCU)", "to": "Bangkok (BKK)", "type": "international",
+     "scheduled_departure": "23:50", "scheduled_arrival": "04:05", "status": "On time",
+     "estimated_departure": "23:50", "terminal": "T2", "gate": "7"},
+    {"flight_number": "DA620", "from": "Chennai (MAA)", "to": "Hyderabad (HYD)", "type": "domestic",
+     "scheduled_departure": "16:45", "scheduled_arrival": "18:00", "status": "Delayed",
+     "estimated_departure": "17:05", "terminal": "T1", "gate": "9",
+     "remark": "Air traffic congestion"}
+  ],
+  "available_seats": {
+    "DA101": {"economy": ["12A", "12B", "15C", "15F", "18D", "21A", "22E", "27F"], "business": ["2C", "3F"]},
+    "DA102": {"economy": ["11F", "14A", "14B", "19C", "25D"], "business": []},
+    "DA203": {"economy": ["16B", "20E"], "business": ["1A"]},
+    "DA305": {"economy": ["10A", "10B", "10C", "13F", "17A", "24C", "29E"], "business": ["1D", "2A", "4C"]},
+    "DA410": {"economy": ["15A", "15B", "23C", "23D", "26F"], "business": ["1F", "3A"]},
+    "DA411": {"economy": [], "business": []},
+    "DA512": {"economy": ["12C", "18A", "18F", "30B"], "business": ["2D"]},
+    "DA620": {"economy": ["11A", "11B", "16E", "28F"], "business": ["1C", "4F"]}
+  },
+  "bookings": [
+    {"booking_ref": "DA7K2M", "last_name": "Sharma", "first_name": "Priya", "flight_number": "DA410",
+     "cabin_class": "economy", "seat": "22B", "checked_bags": 1, "status": "Confirmed"},
+    {"booking_ref": "QX4P9L", "last_name": "Das", "first_name": "Arnab", "flight_number": "DA102",
+     "cabin_class": "economy", "seat": "17C", "checked_bags": 1, "status": "Confirmed"},
+    {"booking_ref": "MZ8R3T", "last_name": "Khan", "first_name": "Sara", "flight_number": "DA305",
+     "cabin_class": "business", "seat": "1A", "checked_bags": 2, "status": "Checked in"},
+    {"booking_ref": "HB6N1W", "last_name": "Roy", "first_name": "Debjani", "flight_number": "DA411",
+     "cabin_class": "economy", "seat": "20D", "checked_bags": 1, "status": "Flight cancelled - rebooking pending"},
+    {"booking_ref": "TL2V5C", "last_name": "Smith", "first_name": "James", "flight_number": "DA512",
+     "cabin_class": "business", "seat": "1F", "checked_bags": 2, "status": "Confirmed"}
+  ]
+}

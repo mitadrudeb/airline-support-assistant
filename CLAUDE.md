@@ -45,3 +45,7 @@ Standalone portfolio project of Mitadru Deb (github: mitadrudeb). Not part of a 
 - Stage 1 written: notebooks/01_chat_and_history.ipynb (system prompt with DemoAir policies, chat(),
   chat_stream(), trim_history()). Owner ran it with his key: model gpt-6-luna works, history and
   the "never invent" test behaved correctly. Markdown rewritten to B2 project-log style.
+- Stage 2 written: data/airline_data.json (8 flights, free seats, 5 bookings), notebook 02 with
+  4 tools, TOOLS schemas, run_tool(), chat_with_tools() loop (MAX_TOOL_ROUNDS=5). History keeps only
+  user/assistant text; tool messages live inside one turn. Streaming with tools left for Stage 6.
+  Waiting for owner's run outputs.
