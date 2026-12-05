@@ -17,6 +17,10 @@ Standalone portfolio project of Mitadru Deb (github: mitadrudeb). Not part of a 
 - Mock data in `data/airline_data.json`. Tools never make real bookings; the seat-change tool only
   changes in-memory data and says "demo only".
 - Model names live in `src/config.py`; check them against current provider docs, never guess.
+  OpenAI default chat model: `gpt-6-luna` (checked Dec 2026). On Chat Completions, tool calling needs
+  `reasoning_effort="none"`. OpenAI transcription model: `gpt-transcribe`.
+- Chat Completions API (not Responses) so every provider shares one format. History format =
+  list of {"role", "content"} dicts (same as Gradio messages).
 - Keys: `.env` locally (git-ignored), `.env.example` shipped, users can also paste a key in the UI.
   Never print or commit keys.
 
@@ -35,3 +39,5 @@ Standalone portfolio project of Mitadru Deb (github: mitadrudeb). Not part of a 
 
 ## Progress
 - Stage 0 done: structure, pyproject, .gitignore, .env.example, README draft, setup check script.
+- Stage 1 written: notebooks/01_chat_and_history.ipynb (system prompt with DemoAir policies, chat(),
+  chat_stream(), trim_history()). Waiting for owner to run it with his key.
