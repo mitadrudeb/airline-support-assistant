@@ -21,6 +21,8 @@ dependencies = [
     { name = "gradio" },
     { name = "ipykernel" },
     { name = "openai" },
+    { name = "pandas" },
+    { name = "pillow" },
     { name = "python-dotenv" },
 ]
 
@@ -34,6 +36,8 @@ requires-dist = [
     { name = "gradio", specifier = ">=5.0" },
     { name = "ipykernel", specifier = ">=6.29" },
     { name = "openai", specifier = ">=1.50" },
+    { name = "pandas", specifier = ">=2.0" },
+    { name = "pillow", specifier = ">=10.0" },
     { name = "python-dotenv", specifier = ">=1.0" },
 ]
 

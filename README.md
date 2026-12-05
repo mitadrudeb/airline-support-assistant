@@ -23,16 +23,18 @@ I wanted to go beyond simple question-answering. This project made me learn:
 - how to switch between different models without rewriting the app
 - how to build a proper Gradio interface with events
 
-## Project structure (planned)
+## Project structure
 
 ```
 airline-support-assistant/
-├── data/          mock airline data (flights, bookings, policies)
-├── notebooks/     where I try every idea step by step
-├── src/           reusable code moved out of the notebooks
-├── tests/         small pytest tests
-├── scripts/       helper scripts (setup check)
-└── app.py         the Gradio app
+├── data/
+│   ├── airline_data.json   mock flights, free seats and bookings
+│   └── samples/            fictional boarding pass, e-ticket, receipt and two voice clips
+├── notebooks/              where I try every idea step by step
+├── src/                    code moved out of the notebooks (tools, prompts, chat loop, vision, speech)
+├── scripts/                helper scripts (setup check, sample image generator)
+├── tests/                  small pytest tests (planned)
+└── app.py                  the Gradio app (planned)
 ```
 
 ## Setup (so far)
@@ -52,11 +54,11 @@ Your keys stay in `.env`, which is in `.gitignore`, so they never go to GitHub.
 ## Progress
 
 - [x] Stage 0: project setup
-- [ ] Stage 1: chat with history
-- [ ] Stage 2: tool calling with mock airline data
-- [ ] Stage 3: image and audio input
+- [x] Stage 1: chat with history (`notebooks/01_chat_and_history.ipynb`)
+- [x] Stage 2: tool calling with mock airline data (`notebooks/02_tool_calling.ipynb`)
+- [ ] Stage 3: image and audio input (`notebooks/03_image_and_audio.ipynb`, written, test run in progress)
 - [ ] Stage 4: open-source version (Ollama + Whisper)
-- [ ] Stage 5: moving code into `src/`
+- [ ] Stage 5: moving the remaining code into `src/`
 - [ ] Stage 6: Gradio app
 - [ ] Stage 7: Colab notebook
 - [ ] Stage 8: tests

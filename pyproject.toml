@@ -16,6 +16,8 @@ dependencies = [
     "python-dotenv>=1.0",  # loads my API key from the .env file
     "gradio>=5.0",         # the web interface
     "ipykernel>=6.29",     # lets the notebooks run inside this environment
+    "pillow>=10.0",        # opens and resizes the images that passengers upload
+    "pandas>=2.0",         # shows the mock dataset as tables in the notebooks
 ]
 
 [dependency-groups]

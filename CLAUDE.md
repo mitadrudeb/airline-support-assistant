@@ -53,3 +53,14 @@ Standalone portfolio project of Mitadru Deb (github: mitadrudeb). Not part of a 
   user/assistant text; tool messages live inside one turn. Streaming with tools left for Stage 6.
   Owner ran it: all scenarios passed (confirmation before seat change, parallel calls, no leaks).
   Both notebooks' markdown rewritten to documentation style with real outputs.
+- Stage 3 written (before the owner's test run): notebook 03 (images + speech). Code moved to src/ early:
+  src/tools.py (data, 4 tools, TOOLS, run_tool), src/prompts.py (SYSTEM_PROMPT with image + voice rules),
+  src/llm.py (chat_with_tools(client, model, text, history, image_paths, extra_params), history helpers),
+  src/vision.py (image_to_data_url), src/speech.py (transcribe_openai, voice_message_text).
+  Notebook 02 still has its own copy (development record). Dataset overview tables added to notebook 02.
+  Samples in data/samples/ (3 PNG made by scripts/make_samples.py, 2 synthetic WAV from espeak-ng).
+  Design: images are NOT kept in history (text note only); prompt makes the assistant repeat details read
+  from the image. gpt-transcribe: prompt + keywords via extra_body, 25 MB limit, price 0.0045 USD/min.
+  Notebook 03 has "Expected behaviour" blocks; replace with real "Output from my run" + Observations and
+  add a Results part to the Summary after the owner runs it.
+
