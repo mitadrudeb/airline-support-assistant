@@ -63,3 +63,12 @@ Your keys stay in `.env`, which is in `.gitignore`, so they never go to GitHub.
 - [ ] Stage 7: Colab notebook
 - [ ] Stage 8: tests
 - [ ] Stage 9: final README and deployment
+
+---
+
+## Connect
+
+I am Mitadru Deb, a Data Analyst working with Python, SQL, Power BI and Generative AI. Feedback and questions are welcome.
+
+- LinkedIn: [linkedin.com/in/mitadrudeb](https://www.linkedin.com/in/mitadrudeb/)
+- GitHub: [github.com/mitadrudeb](https://github.com/mitadrudeb)
