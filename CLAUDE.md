@@ -23,6 +23,7 @@ Standalone portfolio project of Mitadru Deb (github: mitadrudeb). Not part of a 
   list of {"role", "content"} dicts (same as Gradio messages).
 - Keys: `.env` locally (git-ignored), `.env.example` shipped, users can also paste a key in the UI.
   Never print or commit keys.
+- Scope stays small: no FastAPI, Docker or database in this project.
 
 ## Working style
 - Build stage by stage; after each stage the owner runs it locally, then we move on.
@@ -42,6 +43,17 @@ Standalone portfolio project of Mitadru Deb (github: mitadrudeb). Not part of a 
 - Owner: Linux Mint, Python 3.12, uv, weak GPU (GeForce 940M) so heavy models go to Colab.
 - `uv sync` to install; `uv run pytest` for tests; `uv run python app.py` for the app.
 - Open-source deps (torch, transformers) are added in Stage 4 as a separate optional group.
+
+## Remaining plan
+- Stage 3: finish notebook 03 (owner's test run, real outputs, Results in Summary).
+- Stage 4: open-source path (Ollama + Hugging Face Whisper).
+- Stage 5: notebooks import from `src/`.
+- Stage 6: Gradio app.
+- Stage 7: tests.
+- Stage 8: evaluation.
+- Stage 9: Colab notebook.
+- Stage 10: GitHub Actions + Hugging Face Spaces deployment.
+- Stage 11: final README and launch.
 
 ## Progress
 - Stage 0 done: structure, pyproject, .gitignore, .env.example, README draft, setup check script.

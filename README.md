@@ -58,11 +58,13 @@ Your keys stay in `.env`, which is in `.gitignore`, so they never go to GitHub.
 - [x] Stage 2: tool calling with mock airline data (`notebooks/02_tool_calling.ipynb`)
 - [ ] Stage 3: image and audio input (`notebooks/03_image_and_audio.ipynb`, written, test run in progress)
 - [ ] Stage 4: open-source version (Ollama + Whisper)
-- [ ] Stage 5: moving the remaining code into `src/`
+- [ ] Stage 5: notebooks import from `src/`
 - [ ] Stage 6: Gradio app
-- [ ] Stage 7: Colab notebook
-- [ ] Stage 8: tests
-- [ ] Stage 9: final README and deployment
+- [ ] Stage 7: tests
+- [ ] Stage 8: evaluation
+- [ ] Stage 9: Colab notebook
+- [ ] Stage 10: GitHub Actions and Hugging Face Spaces deployment
+- [ ] Stage 11: final README and launch
 
 ---
 
