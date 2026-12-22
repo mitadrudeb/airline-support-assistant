@@ -56,7 +56,7 @@ Your keys stay in `.env`, which is in `.gitignore`, so they never go to GitHub.
 - [x] Stage 0: project setup
 - [x] Stage 1: chat with history (`notebooks/01_chat_and_history.ipynb`)
 - [x] Stage 2: tool calling with mock airline data (`notebooks/02_tool_calling.ipynb`)
-- [ ] Stage 3: image and audio input (`notebooks/03_image_and_audio.ipynb`, written, test run in progress)
+- [x] Stage 3: image and audio input (`notebooks/03_image_and_audio.ipynb`). Images work well; a spelled booking reference was not transcribed correctly yet (see the notebook)
 - [ ] Stage 4: open-source version (Ollama + Whisper)
 - [ ] Stage 5: notebooks import from `src/`
 - [ ] Stage 6: Gradio app

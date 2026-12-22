@@ -45,7 +45,6 @@ Standalone portfolio project of Mitadru Deb (github: mitadrudeb). Not part of a 
 - Open-source deps (torch, transformers) are added in Stage 4 as a separate optional group.
 
 ## Remaining plan
-- Stage 3: finish notebook 03 (owner's test run, real outputs, Results in Summary).
 - Stage 4: open-source path (Ollama + Hugging Face Whisper).
 - Stage 5: notebooks import from `src/`.
 - Stage 6: Gradio app.
@@ -73,6 +72,11 @@ Standalone portfolio project of Mitadru Deb (github: mitadrudeb). Not part of a 
   Samples in data/samples/ (3 PNG made by scripts/make_samples.py, 2 synthetic WAV from espeak-ng).
   Design: images are NOT kept in history (text note only); prompt makes the assistant repeat details read
   from the image. gpt-transcribe: prompt + keywords via extra_body, 25 MB limit, price 0.0045 USD/min.
-  Notebook 03 has "Expected behaviour" blocks; replace with real "Output from my run" + Observations and
-  add a Results part to the Summary after the owner runs it.
-
+  Owner ran notebook 03 (all outputs saved): "Expected behaviour" blocks replaced by "Output from my run" +
+  Observations, Results added to the Summary, spelled-codes limitation added.
+- Stage 3 done. Results: images work (boarding pass, e-ticket shows live status 12:00 not printed 11:15,
+  receipt refused, seat change works across turns without the image; the model re-calls get_booking in turn 2,
+  not expected but harmless). Voice: baggage question fine; spelled booking reference DA7K2M was transcribed as
+  "D7K2M" (no hints) and "D seven K two M" (with hints), both lose the "A", lookup failed, assistant asked to
+  repeat (safe). Hints did not help; _clean_code does not convert spoken digits. Each test run once, synthetic audio.
+  Open point for Stage 4/6: compare Whisper on the same clip; test with the owner's own voice in the Gradio app.
