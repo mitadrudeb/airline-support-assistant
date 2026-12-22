@@ -26,13 +26,14 @@ PROVIDERS = {
         # Can be changed with OLLAMA_BASE_URL in .env (for example on Colab)
         "base_url": "http://localhost:11434/v1",
         "env_key": None,  # Ollama needs no key
-        # Small models from the Ollama library that run on a CPU with 16 GB RAM
+        # Small models from the Ollama library. I run them on a Google Colab T4 GPU
+        # (notebook 04); both fit into its 16 GB of GPU memory together.
         "chat_model": "qwen3:4b",     # 2.5 GB, has tool support
         "vision_model": "gemma3:4b",  # 3.4 GB, reads images but has no tool support
         # So images go through two steps: gemma3 reads the image, qwen3 uses the tools
         "vision_has_tools": False,
-        # qwen3 can "think" before answering. "none" switches this off, which is
-        # faster on a CPU and keeps the thinking text out of the reply.
+        # qwen3 can "think" before answering. "none" switches this off, which makes
+        # the replies faster and keeps the thinking text out of the reply.
         "extra_params": {"reasoning_effort": "none"},
         "verified": True,
     },
@@ -74,7 +75,7 @@ DEFAULT_PROVIDER = "openai"
 
 # Speech-to-text models
 OPENAI_TRANSCRIBE_MODEL = "gpt-transcribe"
-LOCAL_WHISPER_MODEL = "openai/whisper-small"  # 244M parameters, fine on a CPU
+LOCAL_WHISPER_MODEL = "openai/whisper-small"  # 244M parameters, small enough for a free Colab GPU
 
 
 def get_provider(name):

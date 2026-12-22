@@ -58,7 +58,7 @@ def load_local_whisper(model_name=LOCAL_WHISPER_MODEL):
         import torch
         from transformers import pipeline
 
-        use_gpu = torch.cuda.is_available()  # True on Colab, False on my laptop
+        use_gpu = torch.cuda.is_available()  # True on the Colab T4
         _whisper_pipelines[model_name] = pipeline(
             "automatic-speech-recognition",
             model=model_name,

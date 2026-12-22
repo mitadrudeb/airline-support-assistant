@@ -37,9 +37,9 @@ dev = [
 testpaths = ["tests"]
 pythonpath = ["."]
 
-# On my laptop I install the CPU version of torch. The normal Linux version brings
-# several GB of CUDA libraries, and my GeForce 940M is too weak to use them anyway.
-# Colab has its own GPU version of torch, so this only matters for local installs.
+# The open-source models run on Google Colab (T4 GPU), which already has a GPU version
+# of torch. For a local install with uv I use the CPU version, because the normal
+# Linux version brings several GB of CUDA libraries.
 [tool.uv.sources]
 torch = [{ index = "pytorch-cpu" }]
 

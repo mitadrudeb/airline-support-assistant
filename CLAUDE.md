@@ -90,3 +90,6 @@ Standalone portfolio project of Mitadru Deb (github: mitadrudeb). Not part of a 
   src/speech.py: transcribe_local() with openai/whisper-small via transformers pipeline (needs ffmpeg),
   voice_message_text(..., backend="local"). pyproject: extra "local" (torch, transformers), CPU torch index.
   Notebook 04 has "To be added after my run" placeholders and a comparison table for the owner to fill.
+  Notebook 04 runs on Google Colab with a T4 GPU (owner's decision): setup cells clone the repo, pip install,
+  install Ollama (install.sh + zstd/pciutils), `ollama serve` in background, pull models; OpenAI key from
+  Colab secrets (optional, speed comparison only). Project texts must not mention the owner's laptop specs.

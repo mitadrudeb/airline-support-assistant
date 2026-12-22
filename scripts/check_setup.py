@@ -53,7 +53,7 @@ for package in ["torch", "transformers"]:
 if shutil.which("ffmpeg"):
     print("  OK   ffmpeg found (local Whisper needs it to read audio files)")
 else:
-    print("  --   ffmpeg not found -> on Linux Mint: sudo apt install ffmpeg")
+    print("  --   ffmpeg not found -> on Ubuntu/Debian: sudo apt install ffmpeg")
 
 # Ollama lists its downloaded models at <base_url>/models
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
