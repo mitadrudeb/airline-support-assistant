@@ -80,3 +80,13 @@ Standalone portfolio project of Mitadru Deb (github: mitadrudeb). Not part of a 
   "D7K2M" (no hints) and "D seven K two M" (with hints), both lose the "A", lookup failed, assistant asked to
   repeat (safe). Hints did not help; _clean_code does not convert spoken digits. Each test run once, synthetic audio.
   Open point for Stage 4/6: compare Whisper on the same clip; test with the owner's own voice in the Gradio app.
+- Stage 4 written (before the owner's test run). Owner asked to keep it simple (no extra variants).
+  src/config.py: PROVIDERS registry (base_url, env_key, chat_model, vision_model, vision_has_tools,
+  extra_params, verified). Checked Dec 2026: Ollama qwen3:4b (chat+tools) + gemma3:4b (vision, NO tools);
+  Anthropic https://api.anthropic.com/v1/ claude-sonnet-5-6; Gemini .../v1beta/openai/ gemini-helium,
+  key GEMINI_API_KEY; xAI moved to https://api.grok.com/v1 grok-4.7 (images: https URLs only, untested).
+  src/llm.py: get_client(provider, api_key), answer(provider, ...) does two-step images when
+  vision_has_tools is False (vision.read_image_text -> "[Text read from the attached image]" -> chat loop).
+  src/speech.py: transcribe_local() with openai/whisper-small via transformers pipeline (needs ffmpeg),
+  voice_message_text(..., backend="local"). pyproject: extra "local" (torch, transformers), CPU torch index.
+  Notebook 04 has "To be added after my run" placeholders and a comparison table for the owner to fill.

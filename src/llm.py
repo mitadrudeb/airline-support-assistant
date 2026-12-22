@@ -1,18 +1,40 @@
 """The chat function of the assistant: history, images and the tool-calling loop.
 
-The loop is the one from notebook 02. New in this module: the passenger message can
-contain images, and the client and model are parameters, so the same code can later
-talk to other providers.
+The loop is the one from notebook 02. The passenger message can contain images, and the
+client and model are parameters, so the same loop works for every provider in src/config.py.
 """
 
+import os
 from pathlib import Path
 
+from openai import OpenAI
+
+from src.config import get_provider
 from src.prompts import SYSTEM_PROMPT
 from src.tools import TOOLS, run_tool
-from src.vision import image_to_data_url
+from src.vision import image_to_data_url, read_image_text
 
 MAX_TOOL_ROUNDS = 5
 MAX_HISTORY_MESSAGES = 20  # 10 passenger messages + 10 replies
+
+
+def get_client(provider, api_key=None):
+    """Create an OpenAI client that points to the chosen provider.
+
+    The key comes from api_key (for example pasted in the app) or else from the
+    environment variable in .env. Ollama runs locally and needs no key.
+    """
+    settings = get_provider(provider)
+
+    if provider == "ollama":
+        base_url = os.getenv("OLLAMA_BASE_URL") or settings["base_url"]
+        # The client needs some key, Ollama ignores it
+        return OpenAI(base_url=base_url, api_key="ollama")
+
+    key = api_key or os.getenv(settings["env_key"])
+    if not key:
+        raise ValueError(f"No API key for {settings['label']}. Set {settings['env_key']} in .env or paste a key.")
+    return OpenAI(base_url=settings["base_url"], api_key=key)
 
 
 def trim_history(history, max_messages=MAX_HISTORY_MESSAGES):
@@ -90,3 +112,25 @@ def chat_with_tools(client, model, text, history, image_paths=None, extra_params
             messages.append({"role": "tool", "tool_call_id": tc.id, "content": run_tool(tc, verbose)})
 
     return "Sorry, I couldn't finish this request. Please try again or contact the DemoAir help desk."
+
+
+def answer(provider, client, text, history, image_paths=None, verbose=True):
+    """Answer one passenger message with the models and settings of a provider.
+
+    If the provider's vision model can also call tools (OpenAI), the image goes straight
+    into chat_with_tools. If not (Ollama), the vision model first writes out the text of
+    the image, and the chat model gets that text instead of the image.
+    """
+    settings = get_provider(provider)
+
+    if image_paths and not settings["vision_has_tools"]:
+        image_text = read_image_text(client, settings["vision_model"], image_paths)
+        if verbose:
+            print(f"  [vision] {settings['vision_model']} read: {image_text[:150]!r}")
+        text = f"{text}\n\n[Text read from the attached image]\n{image_text}"
+        image_paths = None
+
+    return chat_with_tools(
+        client, settings["chat_model"], text, history,
+        image_paths=image_paths, extra_params=settings["extra_params"], verbose=verbose,
+    )

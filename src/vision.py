@@ -41,3 +41,23 @@ def image_to_data_url(path, max_side=MAX_SIDE, quality=90):
     image.save(buffer, format="JPEG", quality=quality)
     encoded = base64.b64encode(buffer.getvalue()).decode("ascii")
     return f"data:image/jpeg;base64,{encoded}"
+
+
+# Used when the vision model cannot call tools (for example gemma3 on Ollama).
+# The vision model only copies what it sees, and the chat model does the rest.
+READ_IMAGE_PROMPT = (
+    "Copy all text and codes that you can see in this image, exactly as they are printed: "
+    "names, booking reference, flight number, route, date, times, seat, gate. "
+    "After that, write one line that starts with 'Document type:' and says what kind of "
+    "document or picture this is. Do not add anything that is not in the image."
+)
+
+
+def read_image_text(client, model, image_paths, prompt=READ_IMAGE_PROMPT):
+    """Ask a vision model to write out the text of one or more images, without tools."""
+    content = [{"type": "text", "text": prompt}]
+    for image_path in image_paths:
+        content.append({"type": "image_url", "image_url": {"url": image_to_data_url(image_path)}})
+
+    response = client.chat.completions.create(model=model, messages=[{"role": "user", "content": content}])
+    return (response.choices[0].message.content or "").strip()

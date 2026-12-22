@@ -9,8 +9,8 @@ authors = [{ name = "Mitadru Deb" }]
 
 # Main packages I need for the frontier (OpenAI) version and the UI.
 # I kept the version rules loose (>=) so it installs on new machines too.
-# The heavy open-source packages (torch, transformers) will be added later
-# in Stage 4, because they are big and not everyone needs them.
+# The heavy open-source packages (torch, transformers) are in the optional
+# "local" group below, because they are big and not everyone needs them.
 dependencies = [
     "openai>=1.50",        # official client, also works for Ollama, Gemini, Grok, Claude
     "python-dotenv>=1.0",  # loads my API key from the .env file
@@ -18,6 +18,14 @@ dependencies = [
     "ipykernel>=6.29",     # lets the notebooks run inside this environment
     "pillow>=10.0",        # opens and resizes the images that passengers upload
     "pandas>=2.0",         # shows the mock dataset as tables in the notebooks
+]
+
+[project.optional-dependencies]
+# Local speech-to-text with Whisper. Install with:  uv sync --extra local
+# (I used an "extra" so that plain pip also understands it: pip install ".[local]")
+local = [
+    "torch>=2.4",
+    "transformers>=4.56",
 ]
 
 [dependency-groups]
@@ -28,3 +36,14 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+# On my laptop I install the CPU version of torch. The normal Linux version brings
+# several GB of CUDA libraries, and my GeForce 940M is too weak to use them anyway.
+# Colab has its own GPU version of torch, so this only matters for local installs.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
