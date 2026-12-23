@@ -28,12 +28,13 @@ PROVIDERS = {
         "env_key": None,  # Ollama needs no key
         # Small models from the Ollama library. I run them on a Google Colab T4 GPU
         # (notebook 04); both fit into its 16 GB of GPU memory together.
-        "chat_model": "qwen3:4b",     # 2.5 GB, has tool support
-        "vision_model": "gemma3:4b",  # 3.4 GB, reads images but has no tool support
+        "chat_model": "qwen3:4b-instruct",  # 2.5 GB, the version without thinking
+        "vision_model": "gemma3:4b",        # 3.4 GB, reads images but has no tool support
         # So images go through two steps: gemma3 reads the image, qwen3 uses the tools
         "vision_has_tools": False,
-        # qwen3 can "think" before answering. "none" switches this off, which makes
-        # the replies faster and keeps the thinking text out of the reply.
+        # The plain "qwen3:4b" tag is a Thinking build, and its thinking cannot be switched
+        # off (Qwen model card). That is why I use the instruct tag above. "none" asks
+        # Ollama for no thinking, in case I change to a model that can switch it off.
         "extra_params": {"reasoning_effort": "none"},
         "verified": True,
     },

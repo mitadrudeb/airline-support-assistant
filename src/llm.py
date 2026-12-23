@@ -5,6 +5,7 @@ client and model are parameters, so the same loop works for every provider in sr
 """
 
 import os
+import re
 from pathlib import Path
 
 from openai import OpenAI
@@ -74,6 +75,22 @@ def add_to_history(history, text, reply, image_paths=None):
     history.append({"role": "assistant", "content": reply})
 
 
+def strip_thinking(reply):
+    """Remove the reasoning text that some models write into the reply.
+
+    Handles a full <think>...</think> block, and also the case where only the closing
+    tag arrives because the model's chat template adds the opening tag itself.
+    """
+    text = re.sub(r"<think>.*?</think>", "", reply or "", flags=re.DOTALL)
+    return text.split("</think>")[-1].strip()
+
+
+def booking_refs(text):
+    """Find words that look like a booking reference: 6 characters, letters and digits mixed."""
+    words = re.findall(r"\b[A-Z0-9]{6}\b", (text or "").upper())
+    return {w for w in words if any(c.isalpha() for c in w) and any(c.isdigit() for c in w)}
+
+
 def chat_with_tools(client, model, text, history, image_paths=None, extra_params=None,
                     system_prompt=SYSTEM_PROMPT, tools=TOOLS, verbose=True):
     """Answer one passenger message, using tools as often as the model needs.
@@ -83,11 +100,19 @@ def chat_with_tools(client, model, text, history, image_paths=None, extra_params
     image_paths: optional list of images that belong to this message
     """
     extra_params = extra_params or {}
+    gave_up = "Sorry, I couldn't finish this request. Please try again or contact the DemoAir help desk."
     messages = (
         [{"role": "system", "content": system_prompt}]
         + trim_history(history)
         + [{"role": "user", "content": build_user_content(text, image_paths)}]
     )
+
+    # Booking references the reply may mention: typed by the passenger now or earlier.
+    # Tool results are added inside the loop.
+    known_refs = booking_refs(text)
+    for message in history:
+        if message["role"] == "user":
+            known_refs |= booking_refs(message["content"])
 
     for _ in range(MAX_TOOL_ROUNDS):
         response = client.chat.completions.create(model=model, messages=messages, tools=tools, **extra_params)
@@ -95,7 +120,13 @@ def chat_with_tools(client, model, text, history, image_paths=None, extra_params
 
         # No tool calls: this is the final answer for the passenger
         if not reply.tool_calls:
-            return reply.content
+            final = strip_thinking(reply.content) or gave_up
+            # Only a warning, the reply is not changed. With an image in the request I skip
+            # the check, because the code cannot see what the model read in the picture.
+            unknown_refs = booking_refs(final) - known_refs
+            if verbose and unknown_refs and not image_paths:
+                print(f"  [warning] booking reference not from the passenger or a tool: {', '.join(sorted(unknown_refs))}")
+            return final
 
         # Remember that the assistant asked for these tools (plain dictionary format)
         messages.append({
@@ -109,9 +140,11 @@ def chat_with_tools(client, model, text, history, image_paths=None, extra_params
         })
         # Run each tool and send its result back, linked by tool_call_id
         for tc in reply.tool_calls:
-            messages.append({"role": "tool", "tool_call_id": tc.id, "content": run_tool(tc, verbose)})
+            result = run_tool(tc, verbose)
+            known_refs |= booking_refs(result)
+            messages.append({"role": "tool", "tool_call_id": tc.id, "content": result})
 
-    return "Sorry, I couldn't finish this request. Please try again or contact the DemoAir help desk."
+    return gave_up
 
 
 def answer(provider, client, text, history, image_paths=None, verbose=True):

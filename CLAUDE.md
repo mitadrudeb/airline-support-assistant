@@ -82,14 +82,22 @@ Standalone portfolio project of Mitadru Deb (github: mitadrudeb). Not part of a 
   Open point for Stage 4/6: compare Whisper on the same clip; test with the owner's own voice in the Gradio app.
 - Stage 4 written (before the owner's test run). Owner asked to keep it simple (no extra variants).
   src/config.py: PROVIDERS registry (base_url, env_key, chat_model, vision_model, vision_has_tools,
-  extra_params, verified). Checked Dec 2026: Ollama qwen3:4b (chat+tools) + gemma3:4b (vision, NO tools);
+  extra_params, verified). Checked Dec 2026: Ollama qwen3:4b (chat+tools, replaced after the run, see below) + gemma3:4b (vision, NO tools);
   Anthropic https://api.anthropic.com/v1/ claude-sonnet-5-6; Gemini .../v1beta/openai/ gemini-helium,
   key GEMINI_API_KEY; xAI moved to https://api.grok.com/v1 grok-4.7 (images: https URLs only, untested).
   src/llm.py: get_client(provider, api_key), answer(provider, ...) does two-step images when
   vision_has_tools is False (vision.read_image_text -> "[Text read from the attached image]" -> chat loop).
   src/speech.py: transcribe_local() with openai/whisper-small via transformers pipeline (needs ffmpeg),
   voice_message_text(..., backend="local"). pyproject: extra "local" (torch, transformers), CPU torch index.
-  Notebook 04 has "To be added after my run" placeholders and a comparison table for the owner to fill.
   Notebook 04 runs on Google Colab with a T4 GPU (owner's decision): setup cells clone the repo, pip install,
   install Ollama (install.sh + zstd/pciutils), `ollama serve` in background, pull models; OpenAI key from
   Colab secrets (optional, speed comparison only). Project texts must not mention the owner's laptop specs.
+- Stage 4 run on Colab T4 and written up (notebook 04). Results with qwen3:4b: policy, tool and edge case answers
+  correct; images work in two steps (gemma3 read the codes correctly, wrote "PASSERGER"); Whisper heard "the A7K2M",
+  gpt-transcribe "D7K2M"; 12.5-59.1 s vs 2.4-2.8 s for OpenAI on the same 3 questions; first request 160 s.
+  Bug: reasoning leaked into replies. qwen3:4b is the Thinking-2507 build, which cannot switch thinking off.
+  Fix after the run: chat model qwen3:4b-instruct + strip_thinking() in src/llm.py.
+  Not yet confirmed: owner reruns notebook 04 on Colab (new check cell; tool calling with the instruct tag).
+  Open: "seat change after image" passed only because the leaked reasoning (with ref and name) was in history;
+  retest, the reply itself did not repeat the details. In the voice test qwen3 suggested "DA7K2M";
+  added a prompt rule and a verbose-only warning in chat_with_tools (booking_refs), also not yet confirmed.
