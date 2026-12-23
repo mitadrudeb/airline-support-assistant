@@ -57,8 +57,8 @@ Your keys stay in `.env`, which is in `.gitignore`, so they never go to GitHub.
 - [x] Stage 1: chat with history (`notebooks/01_chat_and_history.ipynb`)
 - [x] Stage 2: tool calling with mock airline data (`notebooks/02_tool_calling.ipynb`)
 - [x] Stage 3: image and audio input (`notebooks/03_image_and_audio.ipynb`). Images work well; a spelled booking reference was not transcribed correctly yet (see the notebook)
-- [x] Stage 4: open-source version with Ollama and Whisper (`notebooks/04_open_source_models.ipynb`). On a Colab T4 the instruct model replies about as fast as OpenAI, but it is less reliable: in my run it invented a rule and skipped some tool calls
-- [ ] Stage 5: notebooks import from `src/`
+- [x] Stage 4: open-source version with Ollama and Whisper (`notebooks/04_open_source_models.ipynb`). On a Colab T4 the instruct model replies about as fast as OpenAI, but it is less reliable: in my runs it invented a rule and skipped some tool calls
+- [x] Stage 5: notebooks 03 and 04 import their shared code from `src/`
 - [ ] Stage 6: Gradio app
 - [ ] Stage 7: tests
 - [ ] Stage 8: evaluation

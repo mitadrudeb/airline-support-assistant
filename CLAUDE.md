@@ -50,6 +50,9 @@ Standalone portfolio project of Mitadru Deb (github: mitadrudeb). Not part of a 
 - Stage 6: Gradio app.
 - Stage 7: tests.
 - Stage 8: evaluation.
+  Run each case 3 times per model. Include: seat change after image (failed on OpenAI in the
+  Stage 5 run, possibly caused by the new booking-reference rule), pet question (invented rule),
+  cancelled flight HB6N1W, e-ticket delay, 26 kg bag fee.
 - Stage 9: Colab notebook.
 - Stage 10: GitHub Actions + Hugging Face Spaces deployment.
 - Stage 11: final README and launch.
@@ -99,6 +102,9 @@ Standalone portfolio project of Mitadru Deb (github: mitadrudeb). Not part of a 
   HB6N1W (cancelled) and e-ticket (showed printed 11:15), seat change after image not completed, seat list skipped.
   Images fine in two steps; Whisper "the A7K2M" vs gpt-transcribe "D7K2M". Prompt not changed again.
   Open: measure qwen3 reliability with repeated runs in Stage 8.
-- Stage 5 written (waiting for the owner's rerun): notebooks 03 and 04 import all shared code from src/, including
-  the new src/notebook_helpers.py (ask, ask_by_voice). Model names only in src/config.py (01 and 02 read it too).
-  Notebook 02 keeps its own copy of tools and loop, with a note at the top.
+- Stage 5 done: notebooks 03 and 04 import all shared code from src/, including src/notebook_helpers.py (ask,
+  ask_by_voice). Model names only in src/config.py (01 and 02 read it too). Notebook 02 keeps its own copy.
+  Owner reran 03 and 04: no errors, same request to the model as before. Outputs vary between runs:
+  gpt-6-luna asked for an extra confirmation in the seat change after an image (03; earlier run changed the seat);
+  qwen3:4b-instruct passed e-ticket this time (failed before), 26 kg fee wording misleading, still invents the pet
+  rule, skips the cancelled booking lookup, does not finish seat change after image. Measure in Stage 8.
