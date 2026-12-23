@@ -92,12 +92,13 @@ Standalone portfolio project of Mitadru Deb (github: mitadrudeb). Not part of a 
   Notebook 04 runs on Google Colab with a T4 GPU (owner's decision): setup cells clone the repo, pip install,
   install Ollama (install.sh + zstd/pciutils), `ollama serve` in background, pull models; OpenAI key from
   Colab secrets (optional, speed comparison only). Project texts must not mention the owner's laptop specs.
-- Stage 4 run on Colab T4 and written up (notebook 04). Results with qwen3:4b: policy, tool and edge case answers
-  correct; images work in two steps (gemma3 read the codes correctly, wrote "PASSERGER"); Whisper heard "the A7K2M",
-  gpt-transcribe "D7K2M"; 12.5-59.1 s vs 2.4-2.8 s for OpenAI on the same 3 questions; first request 160 s.
-  Bug: reasoning leaked into replies. qwen3:4b is the Thinking-2507 build, which cannot switch thinking off.
-  Fix after the run: chat model qwen3:4b-instruct + strip_thinking() in src/llm.py.
-  Not yet confirmed: owner reruns notebook 04 on Colab (new check cell; tool calling with the instruct tag).
-  Open: "seat change after image" passed only because the leaked reasoning (with ref and name) was in history;
-  retest, the reply itself did not repeat the details. In the voice test qwen3 suggested "DA7K2M";
-  added a prompt rule and a verbose-only warning in chat_with_tools (booking_refs), also not yet confirmed.
+- Stage 4 done (notebook 04, run twice on Colab T4). Run 1 qwen3:4b (Thinking-2507 build, cannot switch thinking off):
+  reasoning leaked into replies, 3.8-59.1 s, suggested "DA7K2M" in the voice test. Fix: qwen3:4b-instruct,
+  strip_thinking(), prompt rule + verbose warning for booking codes (booking_refs).
+  Run 2 (outputs saved): no thinking text, 0.4-4.8 s, no code suggested; but invented a pet rule, no tool call for
+  HB6N1W (cancelled) and e-ticket (showed printed 11:15), seat change after image not completed, seat list skipped.
+  Images fine in two steps; Whisper "the A7K2M" vs gpt-transcribe "D7K2M". Prompt not changed again.
+  Open: measure qwen3 reliability with repeated runs in Stage 8.
+- Stage 5 written (waiting for the owner's rerun): notebooks 03 and 04 import all shared code from src/, including
+  the new src/notebook_helpers.py (ask, ask_by_voice). Model names only in src/config.py (01 and 02 read it too).
+  Notebook 02 keeps its own copy of tools and loop, with a note at the top.

@@ -43,7 +43,7 @@ def image_to_data_url(path, max_side=MAX_SIDE, quality=90):
     return f"data:image/jpeg;base64,{encoded}"
 
 
-# Used when the vision model cannot call tools (for example gemma3 on Ollama).
+# Used when the vision model cannot call tools (for example the one I use on Ollama).
 # The vision model only copies what it sees, and the chat model does the rest.
 READ_IMAGE_PROMPT = (
     "Copy all text and codes that you can see in this image, exactly as they are printed: "
