@@ -6,7 +6,7 @@ Run it with:  uv run python app.py
 import gradio as gr
 from dotenv import load_dotenv
 
-from src.app_helpers import chat_turn, provider_choices
+from src.app_helpers import EXAMPLE_QUESTIONS, chat_turn, demo_data_sections, provider_choices
 from src.config import DEFAULT_PROVIDER, PROVIDERS
 from src.tools import reset_data
 
@@ -39,11 +39,17 @@ with gr.Blocks(title="DemoAir support assistant") as demo:
         reset_button = gr.Button("Reset demo data")
 
     gr.Markdown("## DemoAir support assistant\n**DemoAir is fictional. No real bookings.**")
-    chatbot = gr.Chatbot(label="Chat", height=480)
+    with gr.Accordion("About DemoAir and its demo data", open=False):
+        for title, text in demo_data_sections():
+            with gr.Tab(title):
+                gr.Markdown(text)
+    chatbot = gr.Chatbot(label="Chat", height=360)
     with gr.Row():
         message = gr.Textbox(show_label=False, placeholder="Ask about flights, bags, check-in or seats",
                              scale=8, autofocus=True)
         send_button = gr.Button("Send", variant="primary", scale=1)
+    # A click only fills the text box, the visitor still presses Send
+    gr.Examples(EXAMPLE_QUESTIONS, inputs=message, label="Try one of these")
 
     chat_event = gr.on(
         [message.submit, send_button.click],
