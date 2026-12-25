@@ -27,3 +27,6 @@ hf_cache/
 .vscode/
 .idea/
 .DS_Store
+
+# Project notes for my coding assistant, kept on my machine only
+CLAUDE.md
