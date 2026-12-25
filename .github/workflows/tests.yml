@@ -1,0 +1,24 @@
+# Runs my tests on GitHub after every push and pull request.
+# The tests use a fake model, so no API key or other secret is needed here.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read  # the job only reads the code
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12"
+      # --locked fails if uv.lock and pyproject.toml do not match.
+      # The "local" extra (torch, transformers) is not installed: the tests do not need it.
+      - run: uv sync --locked
+      - run: uv run --no-sync pytest

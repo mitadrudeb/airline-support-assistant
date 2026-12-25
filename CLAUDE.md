@@ -122,3 +122,7 @@ Standalone portfolio project of Mitadru Deb (github: mitadrudeb). Not part of a 
   gpt-6-luna asks for the seat confirmation twice in one reply; also without streaming, so it is model
   output, not app code.
   Prompt unchanged.
+- Stage 9 closed without new work: notebooks 04/05 are the Colab option; app not run on Colab (free-tier web UI rule).
+- Stage 10: .github/workflows/tests.yml runs pytest. Owner decided (Dec 2026): no hosted demo. A new Gradio Space
+  needs PRO, free accounts get 2 ZeroGPU Spaces and both are used; keep the AI Image Captioner Space. DemoAir is
+  shown with screenshots in docs/screenshots/.
