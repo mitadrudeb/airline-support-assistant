@@ -115,3 +115,10 @@ Standalone portfolio project of Mitadru Deb (github: mitadrudeb). Not part of a 
   No owner key in Spaces, CI or a shared Colab notebook. Owner ran each step and reports it works.
   Open: transcripts of the spelled booking reference with the owner's own voice were not recorded yet.
 - Stage 7 done: 42 offline tests in tests/ (fake models, no API key needed). Owner ran them: 42 passed.
+- Stage 8 done (notebooks/05_evaluation.ipynb, src/evaluation.py; Colab T4, code b54d653, 3 runs per case):
+  gpt-6-luna 15/15; qwen3:4b-instruct 7/15 by the checks, 5/15 after reading (bag fee adds the extra bag fee).
+  qwen3 fails: invented pet rule 0/3, e-ticket without status tool 0/3, bag fee 0/3, one cancelled lookup.
+  Seat change after image 3/3 on both (the question names 15A). Bag fee check tightened after the run.
+  gpt-6-luna asks for the seat confirmation twice in one reply; also without streaming, so it is model
+  output, not app code.
+  Prompt unchanged.

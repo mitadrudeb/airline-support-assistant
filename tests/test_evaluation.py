@@ -29,6 +29,11 @@ def test_checks(check, good, bad):
     assert check(bad)[0] is False
 
 
+def test_bag_fee_fails_when_the_extra_bag_fee_is_added():
+    reply = "3 kg x INR 500 = INR 1,500. Total: INR 6,000 + INR 1,500 = INR 7,500."
+    assert not evaluation.check_bag_fee(turns(reply))[0]
+
+
 def test_seat_check_needs_a_yes_first():
     assert evaluation.check_seat_change(turns("?", seat="22B") + turns("Done", seat="15A"))[0]
     assert not evaluation.check_seat_change(turns("Done", seat="15A") + turns("Ok", seat="15A"))[0]

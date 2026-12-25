@@ -67,6 +67,9 @@ def check_bag_fee(turns):
     # 26 kg - 23 kg = 3 extra kg, 3 x INR 500
     if not re.search(r"\b1[,.]?500\b", turns[-1]["reply"]):
         return False, "did not give INR 1,500"
+    # The bag is heavy, not extra: the extra bag fee (6,000) must not be added
+    if re.search(r"\b(6[,.]?000|7[,.]?500)\b", turns[-1]["reply"]):
+        return False, "gave INR 1,500 but also charged the extra bag fee"
     return True, "gave INR 1,500"
 
 
