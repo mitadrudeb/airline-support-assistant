@@ -1,94 +1,150 @@
 # Airline Support Assistant
 
-> Work in progress. I am building this project stage by stage and I will update this README as I go.
+[![tests](https://github.com/mitadrudeb/airline-support-assistant/actions/workflows/tests.yml/badge.svg)](https://github.com/mitadrudeb/airline-support-assistant/actions/workflows/tests.yml)
 
-## What I am building
+A customer support assistant for **DemoAir**, an airline I made up. A passenger can type a question, attach a picture of a ticket, or ask by voice. The assistant answers questions about baggage and check-in, looks up flights and bookings, and can change a seat.
 
-A customer support assistant for a made-up airline called **DemoAir**. A passenger can type a question, upload a picture of a ticket, or ask with their voice. The assistant answers questions about baggage, check-in and flights, and it can call small Python functions (tools) to look up flight status, seat availability and bookings.
+It works with OpenAI and with open-source models, using the same tool-calling loop.
 
-All the airline data is **mock data** that I wrote myself. Nothing here makes a real booking or touches a real reservation.
+> All airline data is mock data that I wrote myself. Nothing here makes a real booking or touches a real reservation.
 
-I am building it in two ways so I can compare them:
+## A 30-second tour
 
-1. **Frontier version**: OpenAI models through the API, using your own API key. The same code can also switch to Claude, Gemini or Grok through their OpenAI-compatible endpoints.
-2. **Open-source version**: Ollama for chat and image understanding, and Whisper from Hugging Face for speech-to-text. This runs locally, or on Google Colab when a GPU is needed.
-
-## Screenshots
-
-These are from the app running on my computer with `gpt-6-luna`.
-
-**A 30-second tour:** the demo data, the providers, a boarding pass image, a seat change, a voice question and the reset. The waiting time for the model is shortened.
+The demo data, the providers, a boarding pass image, a seat change, a voice question and the reset. The waiting time for the model is shortened. The voice question is one of my sample clips.
 
 ![A short tour of the app's features](docs/screenshots/demo.gif)
 
-**A boarding pass image.** The assistant reads the flight from the picture and looks up its current status.
-
-![The app answering a question about an attached boarding pass](docs/screenshots/boarding_pass.jpg)
-
-**A seat change.** It checks the booking and the free seats, asks for a "yes", and only then changes the seat in the mock data.
-
-![The app asking for confirmation and then changing a seat](docs/screenshots/seat_change.jpg)
-
 I do not host a live demo. You can run the app on your own computer with your own API key.
 
-## Why I picked this project
+## What it can do
 
-I wanted to go beyond simple question-answering. This project made me learn:
+- **Text chat** that streams the answer and remembers earlier turns
+- **Tool calling** on mock data: flight status, free seats, booking lookup and seat change
+- **Images:** it reads a boarding pass or an e-ticket and checks the current status, because the printed time can be out of date
+- **Voice:** speech-to-text with OpenAI, or with Whisper running locally
+- **Seat changes only after a clear "yes"**, and only in the data in memory
+- **A choice of provider** in the sidebar
+- **Friendly error messages** for a wrong key, a stopped Ollama server or no internet
 
-- how to keep conversation history so follow-up questions work
-- how function calling (tool calling) really works, step by step
-- how to send images and audio to a model
-- how to switch between different models without rewriting the app
-- how to build a proper Gradio interface with events
+| | |
+|---|---|
+| ![The app answering a question about a boarding pass](docs/screenshots/boarding_pass.jpg) | ![The app asking for confirmation and changing a seat](docs/screenshots/seat_change.jpg) |
 
-## Project structure
+## How it works
 
+```mermaid
+flowchart LR
+    V[Voice] -->|speech-to-text| T[Text]
+    T --> L[Chat model]
+    I[Image] --> L
+    L -->|asks for a tool| F[Python tools]
+    F -->|result| L
+    D[(Mock data)] --- F
+    L --> A[Streamed answer]
 ```
-airline-support-assistant/
-├── data/
-│   ├── airline_data.json   mock flights, free seats and bookings
-│   └── samples/            fictional boarding pass, e-ticket, receipt and two voice clips
-├── notebooks/              where I try every idea step by step
-├── src/                    code moved out of the notebooks (tools, prompts, chat loop, vision, speech)
-├── scripts/                helper scripts (setup check, sample image generator)
-├── tests/                  offline pytest tests with a fake model
-└── app.py                  the Gradio app
-```
 
-## Setup (so far)
+The model never reads the data file itself. It asks for a tool, my code runs the function and sends the result back, and this repeats until the model has its answer. With Ollama, a separate vision model first copies the text out of an image, because that model cannot call tools.
 
-I use [uv](https://docs.astral.sh/uv/) to manage the environment.
+## Providers
+
+| Provider | Chat model | Tested by me |
+|---|---|---|
+| OpenAI | `gpt-6-luna` | Yes: notebooks, app and evaluation |
+| Ollama (open source) | `qwen3:4b-instruct`, with `gemma3:4b` for images | Yes, in notebooks on a Colab T4. Not yet run through the app |
+| Anthropic (Claude) | `claude-sonnet-5-6` | No |
+| Google Gemini | `gemini-helium` | No |
+| xAI (Grok) | `grok-4.7` | No. Image input may not work |
+
+All of them offer an OpenAI-compatible endpoint, so they are settings in [`src/config.py`](src/config.py) and not separate code. The three untested ones are written from the provider documentation; I have no keys for them.
+
+## Run it yourself
+
+You need Python 3.12 or newer and [uv](https://docs.astral.sh/uv/).
 
 ```bash
 git clone https://github.com/mitadrudeb/airline-support-assistant.git
 cd airline-support-assistant
-uv sync                      # creates .venv and installs the packages
-cp .env.example .env         # then open .env and paste your own key
-uv run python scripts/check_setup.py
-uv run python app.py         # the app opens on http://127.0.0.1:7860
-uv run pytest                # the tests need no API key
+uv sync                          # creates .venv and installs the packages
+cp .env.example .env             # then open .env and paste your own key
+uv run python app.py             # the app opens on http://127.0.0.1:7860
 ```
 
-For speech-to-text with local Whisper, also run `uv sync --extra local`.
+`uv run python scripts/check_setup.py` shows what is installed and which keys were found.
 
-Your keys stay in `.env`, which is in `.gitignore`, so they never go to GitHub.
+**Optional, local speech-to-text.** It needs ffmpeg, and it downloads the Whisper model the first time.
 
-## Progress
+```bash
+uv sync --extra local
+```
 
-- [x] Stage 0: project setup
-- [x] Stage 1: chat with history (`notebooks/01_chat_and_history.ipynb`)
-- [x] Stage 2: tool calling with mock airline data (`notebooks/02_tool_calling.ipynb`)
-- [x] Stage 3: image and audio input (`notebooks/03_image_and_audio.ipynb`). Images work well; a spelled booking reference was not transcribed correctly yet (see the notebook)
-- [x] Stage 4: open-source version with Ollama and Whisper (`notebooks/04_open_source_models.ipynb`). On a Colab T4 the instruct model replies about as fast as OpenAI, but it is less reliable: in my runs it invented a rule and skipped some tool calls
-- [x] Stage 5: notebooks 03 and 04 import their shared code from `src/`
-- [x] Stage 6: Gradio app (`app.py`)
-- [x] Stage 7: tests
-- [x] Stage 8: evaluation (`notebooks/05_evaluation.ipynb`). `gpt-6-luna` passed 15 of 15 runs, `qwen3:4b-instruct` 5 of 15 after I read the replies
-- [x] Stage 9: Colab option, covered by notebooks 04 and 05. I do not run the app itself on Colab
-- [x] Stage 10: tests with GitHub Actions. No hosted demo
-- [ ] Stage 11: final README and launch
+**Optional, open-source chat.** Install [Ollama](https://ollama.com), then download the two models and choose "Ollama" in the sidebar.
 
----
+```bash
+ollama pull qwen3:4b-instruct
+ollama pull gemma3:4b
+```
+
+Without a strong GPU, these models can be slow. Notebooks 04 and 05 run them on a free Colab GPU.
+
+## Evaluation
+
+A model does not answer the same way every time, so I ran five difficult cases 3 times on each model ([notebook 05](notebooks/05_evaluation.ipynb)).
+
+| Case | `gpt-6-luna` | `qwen3:4b-instruct` |
+|---|---|---|
+| Seat change after a boarding pass image | 3/3 | 3/3 |
+| Question with no policy (pets) | 3/3 | 0/3 |
+| Booking on a cancelled flight | 3/3 | 2/3 |
+| E-ticket of a delayed flight | 3/3 | 0/3 |
+| Fee for a 26 kg bag | 3/3 | 0/3 |
+| **Total** | **15/15** | **5/15** |
+
+The open-source model invented a rule about pets, read the old time from the e-ticket without checking the flight, and added the fee for an extra bag to an overweight bag.
+
+My checks in code first counted 7/15 for `qwen3`. Two bag fee answers passed although the total was wrong, so I read the replies, corrected the result and made that check stricter.
+
+## Known limits
+
+- **Spelled booking references are often misheard.** With synthetic audio, both speech-to-text options lost a letter. The assistant then asks the passenger to repeat or type it.
+- **`gpt-6-luna` sometimes asks for the seat confirmation twice** in one reply.
+- **The data is shared.** Everyone using the same running app sees the same seats, and "Reset demo data" resets them for all.
+- **The evaluation is small:** 3 runs per case, clean sample images and typed questions.
+- **The prompt was not tuned after the evaluation**, so the numbers describe the app as it is.
+
+## How I built it
+
+I tried every idea in a notebook first and then moved the working code into `src/`. The notebooks keep my real outputs, including the failures.
+
+| Notebook | Topic | Colab |
+|---|---|---|
+| [01](notebooks/01_chat_and_history.ipynb) | Chat and conversation history | |
+| [02](notebooks/02_tool_calling.ipynb) | Tool calling with mock airline data | |
+| [03](notebooks/03_image_and_audio.ipynb) | Image and voice input | |
+| [04](notebooks/04_open_source_models.ipynb) | Ollama and local Whisper | [Open](https://colab.research.google.com/github/mitadrudeb/airline-support-assistant/blob/main/notebooks/04_open_source_models.ipynb) |
+| [05](notebooks/05_evaluation.ipynb) | Evaluation with repeated runs | [Open](https://colab.research.google.com/github/mitadrudeb/airline-support-assistant/blob/main/notebooks/05_evaluation.ipynb) |
+
+```
+airline-support-assistant/
+├── app.py              the Gradio app: page layout and events
+├── src/                tools, prompts, chat loop, vision, speech, evaluation, app helpers
+├── data/               mock flights and bookings, sample images and voice clips
+├── notebooks/          the development log
+├── tests/              offline tests with a fake model
+├── scripts/            setup check and sample image generator
+└── docs/screenshots/   pictures and the tour used in this README
+```
+
+## Tests
+
+```bash
+uv run pytest
+```
+
+The tests use a fake model, so they need no API key and cost nothing. GitHub Actions runs them on every push to `main` and on pull requests.
+
+## License
+
+[MIT](LICENSE)
 
 ## Connect
 

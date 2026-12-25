@@ -126,3 +126,4 @@ Standalone portfolio project of Mitadru Deb (github: mitadrudeb). Not part of a 
 - Stage 10: .github/workflows/tests.yml runs pytest. Owner decided (Dec 2026): no hosted demo. A new Gradio Space
   needs PRO, free accounts get 2 ZeroGPU Spaces and both are used; keep the AI Image Captioner Space. DemoAir is
   shown with screenshots in docs/screenshots/.
+- Stage 11: final README written and approved by the owner (without an API keys section). Launch post not written yet.
