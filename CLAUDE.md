@@ -114,3 +114,4 @@ Standalone portfolio project of Mitadru Deb (github: mitadrudeb). Not part of a 
   The key in .env is only used for a browser on the same computer (is_local_request); others paste their own.
   No owner key in Spaces, CI or a shared Colab notebook. Owner ran each step and reports it works.
   Open: transcripts of the spelled booking reference with the owner's own voice were not recorded yet.
+- Stage 7 done: 42 offline tests in tests/ (fake models, no API key needed). Owner ran them: 42 passed.
