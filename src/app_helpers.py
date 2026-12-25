@@ -1,4 +1,4 @@
-"""Helpers for app.py: one chat turn and the small notes about tool calls.
+"""Helpers for app.py: one typed or spoken chat turn and the small notes about tool calls.
 
 app.py only builds the page and connects the buttons. The work behind them is here,
 and it does not need Gradio, so I can test it without opening the app.
@@ -12,9 +12,10 @@ import httpx
 import openai
 from PIL import UnidentifiedImageError
 
-from src.config import PROVIDERS
+from src.config import OPENAI_TRANSCRIBE_MODEL, PROVIDERS
 from src.llm import add_to_history, get_client, stream_answer
 from src.prompts import DEMOAIR_POLICIES
+from src.speech import voice_message_text
 from src.tools import ORIGINAL_DATA
 
 # Clickable questions under the chat. Each one shows a different thing the assistant does.
@@ -67,6 +68,14 @@ def is_local_request(client_host, headers):
     return client_host in LOCAL_HOSTS and name in LOCAL_HOSTS
 
 
+SPEECH_CHOICES = [("OpenAI", "openai"), ("Local Whisper (free, no key)", "local")]
+VOICE_MARK = "[Voice message] "  # added by voice_message_text, the system prompt knows it
+
+
+def voice_examples():
+    return [[str(SAMPLES_DIR / name)] for name in ("voice_baggage_question.wav", "voice_booking_question.wav")]
+
+
 def provider_choices():
     """(shown name, provider key) pairs for the dropdown."""
     return [
@@ -86,6 +95,8 @@ about baggage, check-in, flight status, bookings and seats.
   the model.
 - **Changes:** a seat change only edits the data in memory, until you press **Reset demo data**
   or the app restarts.
+- **Voice:** with "OpenAI" speech-to-text the recording is sent to OpenAI. "Local Whisper"
+  transcribes it on the computer that runs the app.
 - **Images:** an attached image is sent to the chosen model provider. Please use the sample
   images, not a real travel document.
 - **Models can make mistakes,** so compare an answer with these tables if it looks odd.
@@ -204,7 +215,8 @@ def chat_turn(user_input, chat, history, provider, model, api_key, allow_env_key
 
     chat = chat + [{"role": "user", "content": {"path": path}} for path in images]
     if text:
-        chat = chat + [{"role": "user", "content": text}]
+        shown = "🎤 " + text.removeprefix(VOICE_MARK) if text.startswith(VOICE_MARK) else text
+        chat = chat + [{"role": "user", "content": shown}]
     yield chat, history, empty  # show the message and empty the input box at once
 
     api_key = (api_key or "").strip()
@@ -248,3 +260,54 @@ def chat_turn(user_input, chat, history, provider, model, api_key, allow_env_key
     history = list(history)
     add_to_history(history, text, reply, images or None)
     yield chat + notes + bubble, history, empty
+
+
+def speech_error_message(error, backend):
+    """A friendly sentence for something that went wrong while transcribing."""
+    if backend == "openai":
+        if isinstance(error, ValueError):  # missing key, or an audio file that is too big
+            return f"{error} You can also choose Local Whisper in the sidebar."
+        return error_message(error, "openai", OPENAI_TRANSCRIBE_MODEL)
+    if isinstance(error, ImportError):
+        return "Local Whisper is not installed. Run `uv sync --extra local`, then restart the app."
+    if "ffmpeg" in str(error):
+        return "Local Whisper needs ffmpeg to read the audio. Please install ffmpeg."
+    return "Local Whisper could not transcribe this recording. Please try again or type your question."
+
+
+def voice_turn(audio_path, chat, history, provider, model, api_key, backend, allow_env_key=False):
+    """Transcribe one recording, then handle the text like a typed message.
+
+    Yields (chat, history).
+    """
+    def say(text):
+        return chat + [{"role": "assistant", "content": f"⚠️ {text}"}], history
+
+    client = None
+    if backend == "openai":
+        # A pasted key belongs to the chosen chat provider, so it is only used here
+        # when that provider is OpenAI too.
+        key = (api_key or "").strip() if provider == "openai" else ""
+        if not key and not allow_env_key:
+            yield say("Voice with OpenAI needs your own OpenAI key (choose provider OpenAI and "
+                      "paste it). Or choose Local Whisper in the sidebar.")
+            return
+
+    yield chat + [{"role": "assistant", "content": "",
+                   "metadata": {"title": "Transcribing your voice message...", "status": "pending"}}], history
+    try:
+        if backend == "openai":
+            client = get_client("openai", key or None)
+        text = voice_message_text(client, audio_path, backend=backend)
+    except Exception as error:
+        print(f"  [error] speech ({backend}): {type(error).__name__}")
+        yield say(speech_error_message(error, backend))
+        return
+
+    if not text.removeprefix(VOICE_MARK.strip()).strip():
+        yield say("I didn't hear any words. Please record again.")
+        return
+
+    for new_chat, new_history, _ in chat_turn({"text": text, "files": []}, chat, history,
+                                             provider, model, api_key, allow_env_key):
+        yield new_chat, new_history

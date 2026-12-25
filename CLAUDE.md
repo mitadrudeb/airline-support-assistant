@@ -108,3 +108,9 @@ Standalone portfolio project of Mitadru Deb (github: mitadrudeb). Not part of a 
   gpt-6-luna asked for an extra confirmation in the seat change after an image (03; earlier run changed the seat);
   qwen3:4b-instruct passed e-ticket this time (failed before), 26 kg fee wording misleading, still invents the pet
   rule, skips the cancelled booking lookup, does not finish seat change after image. Measure in Stage 8.
+- Stage 6 done (app.py + src/app_helpers.py): sidebar (provider, model, key, speech choice, reset), demo data
+  tabs, streaming with tool notes and hidden think blocks (stream_chat_with_tools in src/llm.py; chat_with_tools
+  and answer() use it too), friendly errors, image upload, microphone/audio with OpenAI or local Whisper.
+  The key in .env is only used for a browser on the same computer (is_local_request); others paste their own.
+  No owner key in Spaces, CI or a shared Colab notebook. Owner ran each step and reports it works.
+  Open: transcripts of the spelled booking reference with the owner's own voice were not recorded yet.
