@@ -3,22 +3,35 @@
 Run it with:  uv run python app.py
 """
 
+import os
+
 import gradio as gr
 from dotenv import load_dotenv
 
-from src.app_helpers import EXAMPLE_QUESTIONS, chat_turn, demo_data_sections, provider_choices
+from src.app_helpers import (chat_turn, demo_data_sections, image_examples, provider_choices,
+                             is_local_request, text_examples)
 from src.config import DEFAULT_PROVIDER, PROVIDERS
 from src.tools import reset_data
 
 load_dotenv()  # API keys from .env
 
-# Without this, Gradio cuts off the provider list inside the sidebar
-CSS = ".sidebar .form, .sidebar .block { overflow: visible !important; }"
+# First rule: without it Gradio cuts off the provider list inside the sidebar.
+# Second rule: an attached image stays small, so the answer under it is still visible.
+CSS = """
+.sidebar .form, .sidebar .block { overflow: visible !important; }
+#chat .message-row img { max-height: 180px; width: auto; }
+"""
 
 
 def on_provider_change(provider):
     """Fill in the default model and empty the key box, so a key never goes to another company."""
     return PROVIDERS[provider]["chat_model"], ""
+
+
+def on_message(user_input, chat, history, provider, model, api_key, request: gr.Request):
+    """One chat turn. The key from .env is only for a browser on this computer."""
+    local = is_local_request(request.client.host, request.headers)
+    yield from chat_turn(user_input, chat, history, provider, model, api_key, allow_env_key=local)
 
 
 def on_reset():
@@ -35,7 +48,7 @@ with gr.Blocks(title="DemoAir support assistant") as demo:
         provider = gr.Dropdown(provider_choices(), value=DEFAULT_PROVIDER, label="Provider")
         model = gr.Textbox(PROVIDERS[DEFAULT_PROVIDER]["chat_model"], label="Model name")
         api_key = gr.Textbox(label="API key", type="password",
-                             placeholder="Empty = use the key in .env")
+                             placeholder="Paste your own key")
         reset_button = gr.Button("Reset demo data")
 
     gr.Markdown("## DemoAir support assistant\n**DemoAir is fictional. No real bookings.**")
@@ -43,17 +56,18 @@ with gr.Blocks(title="DemoAir support assistant") as demo:
         for title, text in demo_data_sections():
             with gr.Tab(title):
                 gr.Markdown(text)
-    chatbot = gr.Chatbot(label="Chat", height=360)
-    with gr.Row():
-        message = gr.Textbox(show_label=False, placeholder="Ask about flights, bags, check-in or seats",
-                             scale=8, autofocus=True)
-        send_button = gr.Button("Send", variant="primary", scale=1)
-    # A click only fills the text box, the visitor still presses Send
-    gr.Examples(EXAMPLE_QUESTIONS, inputs=message, label="Try one of these")
+    chatbot = gr.Chatbot(label="Chat", height=360, elem_id="chat")
+    # One box for text and an image: the clip button attaches, Enter or the arrow sends
+    message = gr.MultimodalTextbox(
+        show_label=False, placeholder="Ask about flights, bags, check-in or seats",
+        sources=["upload"], file_types=["image"], autofocus=True,
+    )
+    # A click only fills the input box, the visitor still sends it
+    gr.Examples(text_examples(), inputs=message, label="Try one of these")
+    gr.Examples(image_examples(), inputs=message, label="Or try a sample image")
 
-    chat_event = gr.on(
-        [message.submit, send_button.click],
-        chat_turn,
+    chat_event = message.submit(
+        on_message,
         inputs=[message, chatbot, history, provider, model, api_key],
         outputs=[chatbot, history, message],
     )
@@ -65,4 +79,7 @@ with gr.Blocks(title="DemoAir support assistant") as demo:
 
 
 if __name__ == "__main__":
-    demo.launch(css=CSS)
+    # No public share link, and only this computer can open the app. A Hugging Face
+    # Space needs its own address, and there the key in .env is not used at all.
+    host = None if os.getenv("SPACE_ID") else "127.0.0.1"
+    demo.launch(server_name=host, share=False, css=CSS, max_file_size="10mb")

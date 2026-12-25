@@ -245,6 +245,7 @@ def stream_answer(provider, client, text, history, image_paths=None, verbose=Tru
     model = model or settings["chat_model"]
 
     if image_paths and not settings["vision_has_tools"]:
+        yield "tool", ("read_image", "")
         image_text = read_image_text(client, settings["vision_model"], image_paths)
         if verbose:
             print(f"  [vision] {settings['vision_model']} read: {image_text[:150]!r}")
